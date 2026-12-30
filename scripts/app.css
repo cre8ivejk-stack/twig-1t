@@ -1,0 +1,11 @@
+/* 공개판·맥용 모두가 쓰는 디자인 묶음의 원본. npm run build 가 docs/assets/app.css 로 만든다 */
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Jua'; font-display: swap; src: url(fonts/jua-korean.woff2) format('woff2'); }
+@font-face { font-family: 'Jua'; font-display: swap; src: url(fonts/jua-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2122; }
+@font-face { font-family: 'Gaegu'; font-weight: 400; font-display: swap; src: url(fonts/gaegu-korean-400.woff2) format('woff2'); }
+@font-face { font-family: 'Gaegu'; font-weight: 400; font-display: swap; src: url(fonts/gaegu-latin-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2122; }
+@font-face { font-family: 'Gaegu'; font-weight: 700; font-display: swap; src: url(fonts/gaegu-korean-700.woff2) format('woff2'); }
+@font-face { font-family: 'Gaegu'; font-weight: 700; font-display: swap; src: url(fonts/gaegu-latin-700.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2122; }
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

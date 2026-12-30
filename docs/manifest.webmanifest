@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "나뭇가지 1T 떨어뜨리기",
+  "short_name": "나뭇가지 1T",
+  "lang": "ko",
+  "description": "나뭇가지 1조 개를 떨어뜨려 나만의 집과 마을을 키우는 게임",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6ed",
+  "theme_color": "#2d2926",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

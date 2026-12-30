@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>나뭇가지 1T 떨어뜨리기</title>
+    <meta name="description" content="나뭇가지 1조 개를 떨어뜨려 나만의 집과 마을을 키우는 게임">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#2d2926">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="나뭇가지 1T">
+
+    <!-- Open Graph (공유 미리보기) -->
+    <meta property="og:title" content="나뭇가지 1T 떨어뜨리기">
+    <meta property="og:description" content="나뭇가지 1조 개를 떨어뜨려 나만의 집과 마을을 키우는 게임">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://cre8ivejk-stack.github.io/twig-1t/">
+    <meta property="og:image" content="https://cre8ivejk-stack.github.io/twig-1t/assets/icon-512.png">
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <!-- 인라인 SVG 아이콘 (파비콘 & 홈 화면 아이콘) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23faf6ed'/%3E%3Crect x='43' y='68' width='14' height='18' rx='2' fill='%237c2d12'/%3E%3Cpolygon points='50,14 22,50 78,50' fill='%2322c55e' stroke='%232d2926' stroke-width='3' stroke-linejoin='round'/%3E%3Cpolygon points='50,30 16,68 84,68' fill='%2316a34a' stroke='%232d2926' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="assets/icon-180.png">
+
+    <style>
+        /* 아이폰 노치·홈 막대 자리 */
+        :root {
+            --st: env(safe-area-inset-top, 0px);
+            --sr: env(safe-area-inset-right, 0px);
+            --sb: env(safe-area-inset-bottom, 0px);
+            --sl: env(safe-area-inset-left, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 1. 화면 흔들림 / 확대 / 바운스 스크롤 완벽 방지 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: manipulation;
+            overscroll-behavior: none;
+            font-family: 'Inter', 'Jua', sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        input[type="text"] {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .font-game {
+            font-family: 'Jua', 'Gaegu', sans-serif;
+        }
+
+        /* 공통 카드 & 버튼 */
+        .sketch-card {
+            background: #fffdf8;
+            border: 3px solid #2d2926;
+            border-radius: 18px;
+            box-shadow: 0 5px 0 rgba(45, 41, 38, 0.16);
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .sketch-btn {
+            border: 2.5px solid #2d2926;
+            border-radius: 12px;
+            box-shadow: 0 3px 0 #2d2926;
+            cursor: pointer;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.2s ease;
+        }
+
+        .sketch-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 0 #2d2926;
+        }
+
+        .sketch-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #2d2926;
+        }
+
+        .sketch-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* 2. 오른쪽 상단 고정 돈 표시 배지 */
+        #fixedMoneyBadge {
+            position: fixed;
+            top: calc(12px + var(--st));
+            right: calc(12px + var(--sr));
+            z-index: 60;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 3px solid #2d2926;
+            border-radius: 9999px;
+            box-shadow: 0 4px 0 rgba(45, 41, 38, 0.25);
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #92400e;
+        }
+
+        /* 이어하기 알림 토스트 */
+        #saveToast {
+            position: fixed;
+            top: calc(64px + var(--st));
+            left: 50%;
+            transform: translate(-50%, -20px);
+            z-index: 80;
+            background: rgba(16, 185, 129, 0.96);
+            color: #ffffff;
+            border: 2.5px solid #064e3b;
+            border-radius: 9999px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            white-space: nowrap;
+        }
+        #saveToast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* 4가지 그림체 테마 스타일 */
+        body[data-theme="stickman"] {
+            background-color: #faf6ed;
+            background-image:
+                linear-gradient(#e8e1d1 1px, transparent 1px),
+                linear-gradient(90deg, #e8e1d1 1px, transparent 1px);
+            background-size: 26px 26px;
+            color: #2d2926;
+        }
+        body[data-theme="stickman"] #gameStage {
+            background: linear-gradient(180deg, #fffdf8 0%, #f5efe0 100%);
+        }
+
+        body[data-theme="comic"] {
+            background-color: #fef08a;
+            background-image: radial-gradient(#111111 1.4px, transparent 1.4px);
+            background-size: 16px 16px;
+            color: #111111;
+        }
+        body[data-theme="comic"] .sketch-card {
+            background: #ffffff;
+            border: 4px solid #111111;
+            border-radius: 6px;
+            box-shadow: 7px 7px 0px #111111;
+        }
+        body[data-theme="comic"] .sketch-btn {
+            border: 3px solid #111111;
+            border-radius: 6px;
+            box-shadow: 4px 4px 0px #111111;
+        }
+        body[data-theme="comic"] #gameStage {
+            background:
+                repeating-conic-gradient(from 0deg at 52% 60%, rgba(255,255,255,0.55) 0deg 6deg, transparent 6deg 15deg),
+                radial-gradient(circle at 52% 58%, #fffbeb 0%, #fde047 55%, #f59e0b 100%);
+        }
+
+        body[data-theme="crayon"] {
+            background-color: #e0f7fa;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.85) 20%, transparent 20%);
+            background-size: 40px 40px;
+            color: #4a3728;
+            font-family: 'Gaegu', 'Jua', sans-serif;
+        }
+        body[data-theme="crayon"] .sketch-card {
+            background: #fffdf5;
+            border: 3.5px solid #5c4033;
+            border-radius: 26px;
+            box-shadow: 0 6px 0px rgba(92, 64, 51, 0.25);
+        }
+        body[data-theme="crayon"] .sketch-btn {
+            border: 3px solid #5c4033;
+            border-radius: 20px;
+            box-shadow: 4px 4px 0px rgba(92, 64, 51, 0.32);
+        }
+        body[data-theme="crayon"] #gameStage {
+            background: linear-gradient(180deg, #9be2ff 0%, #d2f3ff 64%, #a7e87b 64%, #86d658 100%);
+        }
+
+        body[data-theme="realistic"] {
+            background: linear-gradient(135deg, #0b2219 0%, #163a2c 50%, #1e4d38 100%);
+            color: #f8fafc;
+        }
+        body[data-theme="realistic"] .sketch-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+            color: #1e293b;
+        }
+        body[data-theme="realistic"] .sketch-btn {
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+        body[data-theme="realistic"] #gameStage {
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 42%, #dcfce7 75%, #4d7c0f 100%);
+        }
+
+        /* 활성 버튼 스타일 */
+        .theme-btn.active {
+            background-color: #fbbf24 !important;
+            color: #111827 !important;
+            border-color: #111827 !important;
+        }
+        .main-tab-btn.active {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #064e3b !important;
+        }
+        .sub-tab-btn.active,
+        .mult-btn.active {
+            background-color: #2d2926 !important;
+            color: #ffffff !important;
+        }
+
+        /* 오직 나무 일러스트만 흔들리도록 transform-origin 고정 */
+        @keyframes treeShake {
+            0% { transform: rotate(0deg); }
+            20% { transform: rotate(-2.8deg); }
+            45% { transform: rotate(2.8deg); }
+            70% { transform: rotate(-1.4deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .tree-shaking {
+            animation: treeShake 0.2s ease-out;
+            will-change: transform;
+        }
+
+        @keyframes characterKick {
+            0% { transform: translateX(0) rotate(0deg); }
+            35% { transform: translateX(8px) rotate(5deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+        .char-kicking {
+            animation: characterKick 0.18s ease-out;
+            will-change: transform;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.92); }
+            25% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -68px) scale(0.96); }
+        }
+        .popup-text {
+            position: absolute;
+            pointer-events: none;
+            font-weight: 800;
+            white-space: nowrap;
+            animation: floatUp 0.85s ease-out forwards;
+            z-index: 30;
+        }
+
+        .comic-sfx {
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 1px;
+            text-shadow: 3px 3px 0 #111, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .pop-in {
+            animation: popIn 0.2s ease-out forwards;
+        }
+
+        #particleCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* 나무 탭 전체화면일 때는 내부 스크롤 없이 꽉 차게 */
+        #tab-tree {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        /* 키보드 안내: 마우스를 쓰는 기기의 넓은 화면에서만 보인다 */
+        #keyHint { display: none; }
+        @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+            #keyHint { display: block; }
+        }
+
+        /* 나머지 탭(상점/내 집/내 마을)은 깔끔한 내부 스크롤 영역 */
+        .page-tab-scroll {
+            position: fixed;
+            inset: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: calc(68px + var(--st)) calc(12px + var(--sr)) calc(92px + var(--sb)) calc(12px + var(--sl));
+            z-index: 15;
+        }
+
+        /* 하단 고정 네비게이션 탭 바 */
+        #bottomNavBar {
+            position: fixed;
+            bottom: calc(10px + var(--sb));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 55;
+            width: calc(100% - 24px);
+            max-width: 520px;
+        }
+
+        /* 업그레이드 드로어 (오른쪽 슬라이드) */
+        #upgradeDrawer {
+            position: fixed;
+            top: calc(66px + var(--st));
+            right: calc(12px + var(--sr));
+            bottom: calc(84px + var(--sb));
+            width: min(340px, calc(100vw - 24px));
+            z-index: 45;
+            transform: translateX(calc(100% + 24px + var(--sr)));
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow-y: auto;
+        }
+        #upgradeDrawer.open {
+            transform: translateX(0);
+        }
+
+        /* 내 집 벽지 & 바닥 */
+        .wall-cream { background: #fdf6e3; }
+        .wall-sky { background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%); }
+        .wall-mint { background: repeating-linear-gradient(90deg, #d1fae5 0px, #d1fae5 20px, #a7f3d0 20px, #a7f3d0 40px); }
+        .wall-brick { background: #fca5a5; background-image: linear-gradient(335deg, #dc2626 23px, transparent 23px), linear-gradient(155deg, #ef4444 23px, transparent 23px); background-size: 58px 58px; }
+        .wall-starry { background: radial-gradient(circle at 20% 25%, #fef08a 2px, transparent 3px), radial-gradient(circle at 75% 30%, #fef08a 2px, transparent 3px), radial-gradient(circle at 45% 65%, #ffffff 1.5px, transparent 2.5px), linear-gradient(180deg, #1e1b4b 0%, #312e81 100%); }
+
+        .floor-wood { background: repeating-linear-gradient(90deg, #d4a373 0px, #d4a373 36px, #c08a58 36px, #c08a58 38px); }
+        .floor-lightwood { background: repeating-linear-gradient(90deg, #f3e5d0 0px, #f3e5d0 36px, #e2cda8 36px, #e2cda8 38px); }
+        .floor-tile { background-color: #f8fafc; background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%, transparent 75%, #cbd5e1 75%), linear-gradient(45deg, #cbd5e1 25%, transparent 25%, transparent 75%, #cbd5e1 75%); background-size: 28px 28px; background-position: 0 0, 14px 14px; }
+        .floor-grass { background: #86efac; background-image: radial-gradient(#4ade80 2px, transparent 2px); background-size: 16px 16px; }
+        .floor-marble { background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 45%, #cbd5e1 50%, #f8fafc 100%); }
+    </style>
+    <!-- 디자인·글꼴 묶음: npm run build 로 만든다. 위 style 보다 뒤에 있어야 한다 -->
+    <link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-theme="stickman">
+
+    <!-- 이어하기 알림 토스트 -->
+    <div id="saveToast">💾 저장된 기록을 불러와 이어합니다!</div>
+
+    <!-- 오른쪽 상단 고정 돈 표시 배지 -->
+    <div id="fixedMoneyBadge">
+        <span class="text-lg">💰</span>
+        <span id="moneyText" class="font-game text-lg md:text-xl leading-none">0원</span>
+    </div>
+
+    <!-- 왼쪽 상단 최소 플로팅 HUD (남은 나뭇가지 + 유틸) -->
+    <div class="fixed top-[calc(0.75rem+var(--st))] left-[calc(0.75rem+var(--sl))] z-50 flex flex-col gap-1.5 max-w-[calc(100vw-165px)] pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-2 bg-white/90 backdrop-blur border-[2.5px] border-[#2d2926] rounded-full px-3 py-1.5 shadow-sm text-[#2d2926]">
+            <span class="text-base">🌲</span>
+            <span class="font-game text-xs sm:text-sm whitespace-nowrap"><span id="remainingLabel">남은 가지: </span><span id="remainingText" class="text-emerald-700">1조</span></span>
+            <span class="hidden sm:inline text-xs font-bold text-stone-400">|</span>
+            <span class="hidden sm:inline text-xs font-bold text-sky-700 whitespace-nowrap">힘 <span id="powerStatText">1개</span></span>
+        </div>
+
+        <!-- 컴팩트 1T 진행 바 -->
+        <div class="w-44 sm:w-56 h-3.5 bg-stone-200/90 border-2 border-[#2d2926] rounded-full overflow-hidden relative shadow-sm">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 via-lime-400 to-amber-400 transition-all duration-150 ease-out" style="width: 0%;"></div>
+            <div class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-[#2d2926] pointer-events-none">
+                <span id="droppedCountText">0</span>개 (<span id="progressPercentText">0.000000</span>%)
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         탭 1: [🌳 나무 치기] - 화면 전체(100vw x 100vh)
+    ====================================================== -->
+    <div id="tab-tree" class="tab-panel">
+        <div id="gameStage" class="relative w-full h-full overflow-hidden cursor-pointer flex flex-col justify-between transition-colors duration-300">
+            <div id="themeBgLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+            <canvas id="particleCanvas"></canvas>
+            <div id="popupLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+            <!-- 우측 상단 보조 플로팅 버튼 (업글 패널 토글, 소리, 초기화) -->
+            <div class="stage-controls fixed top-[calc(3.5rem+var(--st))] right-[calc(0.75rem+var(--sr))] z-50 flex flex-col items-end gap-1.5" onclick="event.stopPropagation()">
+                <button id="toggleUpgradeBtn" title="업그레이드 (단축키 U)" class="sketch-btn bg-emerald-400 hover:bg-emerald-500 text-white px-3 py-1.5 text-xs font-game flex items-center gap-1 shadow-md">
+                    <span>💪</span><span>업글</span>
+                </button>
+                <div class="flex items-center gap-1">
+                    <button id="soundToggleBtn" title="소리 켜기 / 끄기" class="sketch-btn bg-white/95 text-[#2d2926] px-2 py-1 text-[11px] font-bold">🔊</button>
+                    <button id="resetBtn" title="처음부터 다시 하기" class="sketch-btn bg-rose-100/95 text-rose-800 px-2 py-1 text-[11px] font-bold">🔄</button>
+                </div>
+                <button id="installBtn" class="hidden sketch-btn bg-sky-200/95 text-[#2d2926] px-2 py-1 text-[11px] font-bold">📲 앱으로 넣기</button>
+            </div>
+
+            <!-- 좌측 하단 플로팅 그림체 테마 선택기 -->
+            <div class="stage-controls fixed left-[calc(0.75rem+var(--sl))] bottom-[calc(5rem+var(--sb))] z-40 flex flex-wrap gap-1 max-w-[220px] sm:max-w-none" onclick="event.stopPropagation()">
+                <button data-theme="stickman" class="theme-btn sketch-btn active bg-white/90 text-[#2d2926] px-2 py-1 text-[11px] font-bold">✏️ 졸라맨</button>
+                <button data-theme="comic" class="theme-btn sketch-btn bg-white/90 text-[#2d2926] px-2 py-1 text-[11px] font-bold">💥 만화</button>
+                <button data-theme="crayon" class="theme-btn sketch-btn bg-white/90 text-[#2d2926] px-2 py-1 text-[11px] font-bold">🖍️ 짱구</button>
+                <button data-theme="realistic" class="theme-btn sketch-btn bg-white/90 text-[#2d2926] px-2 py-1 text-[11px] font-bold">🌲 현실</button>
+            </div>
+
+            <div id="keyHint" class="absolute right-3 bottom-20 z-30 pointer-events-none bg-white/80 text-stone-600 rounded-lg px-2.5 py-1 text-[11px] font-bold">스페이스바: 나무 치기 · U: 업글 · 1~4: 화면 이동 · Esc: 닫기</div>
+
+            <!-- 캐릭터 & 거대한 나무 SVG (화면 중앙 크게 배치) -->
+            <div class="relative z-10 flex-1 flex items-end justify-center w-full pb-16 pointer-events-none">
+                <div class="relative flex items-end justify-center w-full max-w-xl md:max-w-5xl h-full">
+                    <svg id="stickmanSvg" class="relative z-20 w-24 h-32 sm:w-28 sm:h-36 -mr-10 sm:-mr-12 mb-3 transition-transform" viewBox="0 0 80 110">
+                        <g id="stickmanBody"></g>
+                    </svg>
+                    <svg id="treeSvg" class="relative z-10 w-72 sm:w-96 md:w-[max(47vh,214px)] h-[62vh] max-h-[540px] md:max-h-[900px] min-h-[280px] origin-bottom" viewBox="0 0 320 420" preserveAspectRatio="xMidYMax meet"></svg>
+                </div>
+            </div>
+
+            <!-- 바닥 바 -->
+            <div id="groundBar" class="relative z-10 w-full h-[calc(4rem+var(--sb))] border-t-[3px] border-[#2d2926] transition-colors duration-300 pointer-events-none"></div>
+        </div>
+    </div>
+
+    <!-- 우측 슬라이드 업그레이드 드로어 (퀴즈 제거, 핵심 3종 업그레이드 유지) -->
+    <aside id="upgradeDrawer" class="sketch-card p-3 md:p-4 flex flex-col gap-2.5 text-[#2d2926]">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-stone-300 pb-2">
+            <h2 class="font-game text-lg">💪 능력 업글</h2>
+            <div class="flex items-center gap-1">
+                <div class="flex items-center gap-0.5 bg-stone-200 p-0.5 rounded-lg border-2 border-[#2d2926]">
+                    <button data-mult="1" class="mult-btn active px-2 py-0.5 rounded text-[11px] font-bold">x1</button>
+                    <button data-mult="10" class="mult-btn px-2 py-0.5 rounded text-[11px] font-bold">x10</button>
+                    <button data-mult="MAX" class="mult-btn px-2 py-0.5 rounded text-[11px] font-bold">MAX</button>
+                </div>
+                <button id="closeUpgradeBtn" class="sketch-btn bg-stone-100 px-2 py-0.5 text-xs font-bold">✕</button>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <button id="buyPowerBtn" class="sketch-btn bg-emerald-50 hover:bg-emerald-100 p-2.5 text-left flex items-center justify-between gap-2 w-full">
+                <div>
+                    <div class="flex items-center gap-1">
+                        <span>💪</span><span class="font-game text-base">힘 +1</span>
+                        <span id="powerLvBadge" class="text-[10px] font-bold bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded-full">Lv.1</span>
+                    </div>
+                    <p class="text-[10px] text-stone-600">10레벨마다 2배 보너스</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="powerBuyCount" class="text-[10px] font-bold text-emerald-700">+1개</div>
+                    <div id="powerCostText" class="font-game text-sm text-emerald-800">100원</div>
+                </div>
+            </button>
+
+            <button id="buySpeedBtn" class="sketch-btn bg-sky-50 hover:bg-sky-100 p-2.5 text-left flex items-center justify-between gap-2 w-full">
+                <div>
+                    <div class="flex items-center gap-1">
+                        <span>⚡</span><span class="font-game text-base">속도 +0.5회/초</span>
+                        <span id="speedLvBadge" class="text-[10px] font-bold bg-sky-200 text-sky-900 px-1.5 py-0.5 rounded-full">Lv.0</span>
+                    </div>
+                    <p class="text-[10px] text-stone-600">자동 발차기 (<span id="autoRateBadge">0.0회/초</span>)</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="speedBuyCount" class="text-[10px] font-bold text-sky-700">+1개</div>
+                    <div id="speedCostText" class="font-game text-sm text-sky-800">100원</div>
+                </div>
+            </button>
+
+            <button id="buyValueBtn" class="sketch-btn bg-purple-50 hover:bg-purple-100 p-2.5 text-left flex items-center justify-between gap-2 w-full">
+                <div>
+                    <div class="flex items-center gap-1">
+                        <span>💰</span><span class="font-game text-base">가지 값 상승</span>
+                        <span id="valueLvBadge" class="text-[10px] font-bold bg-purple-200 text-purple-900 px-1.5 py-0.5 rounded-full">Lv.0</span>
+                    </div>
+                    <p class="text-[10px] text-stone-600">현재 <span id="valueStatText" class="font-bold text-purple-700">1원</span> (5레벨마다 2배)</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="valueBuyCount" class="text-[10px] font-bold text-purple-700">+1개</div>
+                    <div id="valueCostText" class="font-game text-sm text-purple-800">2,000원</div>
+                </div>
+            </button>
+        </div>
+
+        <div class="bg-stone-100 border-2 border-dashed border-stone-300 rounded-xl p-2 text-[11px] text-stone-600 flex justify-between">
+            <span>✨ 스킨: <strong id="equippedSkinBadge">기본 침엽수</strong></span>
+            <span>🏘️ <strong id="townIncomeText" class="text-purple-700">0원</strong>/초</span>
+        </div>
+    </aside>
+
+    <!-- =====================================================
+         탭 2: [🛒 상점]
+    ====================================================== -->
+    <div id="tab-shop" class="tab-panel page-tab-scroll hidden">
+        <div class="max-w-5xl mx-auto sketch-card p-4 text-[#2d2926]">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-stone-300 pb-3 mb-4">
+                <div>
+                    <h2 class="font-game text-2xl">🛒 스킨 & 인테리어 상점</h2>
+                    <p class="text-xs text-stone-500">나무 스킨과 집 꾸미기 아이템을 구매하고 장착해 보세요!</p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-stone-200 p-1 rounded-xl border-2 border-[#2d2926]" id="shopSubTabBar">
+                    <button data-sub="skins" class="sub-tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">🌲 나무 스킨</button>
+                    <button data-sub="wallfloor" class="sub-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">🎨 벽지 & 바닥</button>
+                    <button data-sub="furniture" class="sub-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">🛋️ 가구</button>
+                </div>
+            </div>
+
+            <div id="shopSkinsContainer" class="shop-sub-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            <div id="shopWallFloorContainer" class="shop-sub-panel hidden space-y-5">
+                <div>
+                    <h3 class="font-game text-lg mb-2.5">🧱 벽지 선택</h3>
+                    <div id="shopWallsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+                </div>
+                <div>
+                    <h3 class="font-game text-lg mb-2.5">🪵 바닥 선택</h3>
+                    <div id="shopFloorsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+                </div>
+            </div>
+            <div id="shopFurnitureContainer" class="shop-sub-panel hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         탭 3: [🏠 내 집]
+    ====================================================== -->
+    <div id="tab-house" class="tab-panel page-tab-scroll hidden">
+        <div class="max-w-5xl mx-auto space-y-3 text-[#2d2926]">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-5 sketch-card p-4 flex flex-col justify-between">
+                    <div>
+                        <h2 class="font-game text-xl mb-1">🏡 내 집 겉모습</h2>
+                        <p class="text-xs text-stone-500 mb-3">원하는 외관을 선택해 변경할 수 있습니다.</p>
+                        <div class="bg-sky-50 border-2 border-[#2d2926] rounded-2xl p-4 flex flex-col items-center justify-center mb-3">
+                            <div id="houseExteriorEmoji" class="text-7xl mb-1">🛖</div>
+                            <div id="houseExteriorName" class="font-game text-lg">오두막</div>
+                            <div id="houseSizeBadge" class="mt-1 bg-amber-200 border border-[#2d2926] rounded-full px-3 py-0.5 text-xs font-bold">10평 (슬롯 4개)</div>
+                        </div>
+                    </div>
+                    <div id="houseExteriorSelector" class="grid grid-cols-3 gap-1.5"></div>
+                </div>
+
+                <div class="lg:col-span-7 sketch-card p-4 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="font-game text-xl">🛏️ 내 방 꾸미기</h2>
+                            <p class="text-xs text-stone-500">아래 보유 가구를 눌러 방 안에 배치하거나 빼보세요.</p>
+                        </div>
+                        <button id="upgradeHouseSizeBtn" class="sketch-btn bg-amber-300 hover:bg-amber-400 px-3 py-2 text-xs font-bold">
+                            ⬆️ 평수 넓히기
+                        </button>
+                    </div>
+
+                    <div id="houseRoomView" class="rounded-2xl border-4 border-[#2d2926] overflow-hidden flex flex-col flex-1 min-h-[240px]">
+                        <div id="houseWallArea" class="wall-cream flex-1 p-3 flex items-end justify-center relative min-h-[70px]">
+                            <span class="absolute top-2 left-2 bg-white/80 border border-[#2d2926] rounded-lg px-2 py-0.5 text-[10px] font-bold">배치된 가구: <span id="placedCountText">0</span> / <span id="maxSlotText">4</span></span>
+                            <div class="text-2xl opacity-80">🪟</div>
+                        </div>
+                        <div id="houseFloorArea" class="floor-wood p-3 border-t-4 border-[#2d2926]">
+                            <div id="roomGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sketch-card p-4">
+                <h3 class="font-game text-lg mb-2">📦 보유 가구 목록 (클릭하여 배치 / 회수)</h3>
+                <div id="ownedFurnitureList" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         탭 4: [🗺️ 내 마을]
+    ====================================================== -->
+    <div id="tab-town" class="tab-panel page-tab-scroll hidden">
+        <div class="max-w-4xl mx-auto sketch-card p-4 text-[#2d2926]">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-stone-300 pb-3 mb-4">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-2xl">🗺️</span>
+                    <input id="townNameInput" type="text" maxlength="16" class="font-game text-xl bg-amber-50 border-2 border-[#2d2926] rounded-xl px-3 py-1 w-48 sm:w-56" value="나뭇가지 마을">
+                    <span class="text-xs font-bold text-stone-500">✏️ 이름 수정</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-emerald-100 border-2 border-[#2d2926] rounded-xl px-3 py-1 text-xs font-bold text-emerald-900">
+                        영토: <span id="unlockedTilesCount">1</span> / 9칸
+                    </div>
+                    <div class="bg-amber-100 border-2 border-[#2d2926] rounded-xl px-3 py-1 text-xs font-bold text-amber-900">
+                        1T 달성: <span id="trillionMilestones">0</span>회
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-2xl mx-auto mb-4">
+                <div id="landProgressText" class="text-xs font-bold text-emerald-800 mb-1 text-center"></div>
+                <div class="h-3.5 bg-stone-200 border-2 border-[#2d2926] rounded-full overflow-hidden">
+                    <div id="landProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-lime-400 to-amber-400" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-2xl mx-auto mb-4" id="townGrid"></div>
+
+            <div class="bg-stone-100 border-2 border-dashed border-stone-300 rounded-xl p-3 text-xs text-stone-600 text-center">
+                💡 영토 <strong>1칸 = 1T(1조 개)</strong> 달성 시 해금됩니다! 해금된 영토를 눌러 건물을 짓고 초당 자동 수익을 얻으세요.
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 고정 메인 탭 네비게이션 -->
+    <nav id="bottomNavBar" class="sketch-card p-1.5 bg-white/95 backdrop-blur">
+        <div class="grid grid-cols-4 gap-1.5">
+            <button data-tab="tree" title="단축키 1" class="main-tab-btn sketch-btn active bg-white text-[#2d2926] py-2 px-1 text-xs sm:text-sm font-game flex items-center justify-center gap-1">
+                <span>🌳</span><span>나무</span>
+            </button>
+            <button data-tab="shop" title="단축키 2" class="main-tab-btn sketch-btn bg-white text-[#2d2926] py-2 px-1 text-xs sm:text-sm font-game flex items-center justify-center gap-1">
+                <span>🛒</span><span>상점</span>
+            </button>
+            <button data-tab="house" title="단축키 3" class="main-tab-btn sketch-btn bg-white text-[#2d2926] py-2 px-1 text-xs sm:text-sm font-game flex items-center justify-center gap-1">
+                <span>🏠</span><span>내 집</span>
+            </button>
+            <button data-tab="town" title="단축키 4" class="main-tab-btn sketch-btn bg-white text-[#2d2926] py-2 px-1 text-xs sm:text-sm font-game flex items-center justify-center gap-1">
+                <span>🗺️</span><span>내 마을</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 건물 건설 선택 모달 -->
+    <div id="buildModal" class="fixed inset-0 bg-black/50 z-[70] hidden items-center justify-center p-4">
+        <div class="sketch-card pop-in w-full max-w-md p-5 bg-[#fffdf8] text-[#2d2926]">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-game text-xl">🏗️ 건물 / 장소 건설</h3>
+                <button id="closeBuildModalBtn" class="sketch-btn bg-stone-100 px-2.5 py-1 text-xs font-bold">닫기</button>
+            </div>
+            <div id="buildingOptionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto p-1"></div>
+        </div>
+    </div>
+
+    <!-- 건물 바꾸기 확인 모달 -->
+    <div id="replaceModal" class="fixed inset-0 bg-black/50 z-[75] hidden items-center justify-center p-4">
+        <div class="sketch-card pop-in w-full max-w-xs p-5 bg-[#fffdf8] text-[#2d2926] text-center">
+            <h3 class="font-game text-xl mb-2">건물을 바꿀까요?</h3>
+            <p id="replaceFromTo" class="font-game text-base mb-2"></p>
+            <p id="replacePaidText" class="text-xs font-bold text-rose-700 mb-1"></p>
+            <p id="replaceCostText" class="text-xs text-stone-600 mb-4"></p>
+            <div class="flex gap-2 justify-center">
+                <button id="cancelReplaceBtn" class="sketch-btn bg-stone-100 px-4 py-2 text-sm font-bold flex-1">취소</button>
+                <button id="confirmReplaceBtn" class="sketch-btn bg-amber-300 px-4 py-2 text-sm font-bold flex-1">바꾸기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 새 판 알림 -->
+    <button id="updateBtn" class="hidden sketch-btn fixed left-1/2 -translate-x-1/2 bottom-[calc(8rem+var(--sb))] z-[65] bg-amber-300 text-[#2d2926] px-4 py-2 text-sm font-bold whitespace-nowrap">🎁 새 판이 나왔어요! 눌러서 바꾸기</button>
+
+    <!-- 앱으로 넣는 방법 -->
+    <div id="installModal" class="fixed inset-0 bg-black/50 z-[70] hidden items-center justify-center p-4">
+        <div class="sketch-card pop-in w-full max-w-xs p-5 bg-[#fffdf8] text-[#2d2926] text-center">
+            <h3 class="font-game text-xl mb-2">📲 앱으로 넣기</h3>
+            <ol id="installSteps" class="text-sm text-left space-y-2 mb-3"></ol>
+            <button id="closeInstallBtn" class="sketch-btn bg-amber-300 px-6 py-2 text-sm font-bold w-full">알겠어요</button>
+        </div>
+    </div>
+
+    <!-- 다른 창에서 게임을 켰을 때: 옛 기록이 새 기록을 덮지 않게 이 창은 멈춘다 -->
+    <div id="pausedModal" class="fixed inset-0 bg-black/60 z-[90] hidden items-center justify-center p-4">
+        <div class="sketch-card pop-in w-full max-w-xs p-5 bg-[#fffdf8] text-[#2d2926] text-center">
+            <h3 class="font-game text-xl mb-2">다른 창에서 하고 있어요</h3>
+            <p class="text-xs text-stone-600 mb-4">기록이 섞이지 않게 이 창은 잠깐 멈췄어요.</p>
+            <button id="resumeHereBtn" class="sketch-btn bg-amber-300 px-6 py-2 text-sm font-bold w-full">여기서 이어 하기</button>
+        </div>
+    </div>
+
+    <!-- 초기화 확인 모달 -->
+    <div id="resetModal" class="fixed inset-0 bg-black/50 z-[70] hidden items-center justify-center p-4">
+        <div class="sketch-card pop-in w-full max-w-xs p-5 bg-[#fffdf8] text-[#2d2926] text-center">
+            <h3 class="font-game text-xl mb-2">정말 초기화할까요?</h3>
+            <p class="text-xs text-stone-600 mb-4">모든 진행 상황, 스킨, 집, 마을 데이터가 처음으로 돌아갑니다.</p>
+            <div class="flex gap-2 justify-center">
+                <button id="cancelResetBtn" class="sketch-btn bg-stone-100 px-4 py-2 text-sm font-bold flex-1">취소</button>
+                <button id="confirmResetBtn" class="sketch-btn bg-rose-500 text-white px-4 py-2 text-sm font-bold flex-1">초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 꺼 둔 동안의 수익 알림 모달 -->
+    <div id="offlineModal" class="fixed inset-0 bg-black/50 z-[70] hidden items-center justify-center p-4">
+        <div class="sketch-card pop-in w-full max-w-xs p-5 bg-[#fffdf8] text-[#2d2926] text-center">
+            <div class="text-4xl mb-1">🌙</div>
+            <h3 class="font-game text-xl mb-1">다녀오셨어요?</h3>
+            <p id="offlineTimeText" class="text-xs text-stone-600 mb-3"></p>
+            <p id="offlineTwigText" class="font-game text-lg text-emerald-700"></p>
+            <p id="offlineMoneyText" class="font-game text-lg text-amber-700 mb-3"></p>
+            <p class="text-[11px] text-stone-500 mb-3">꺼 둔 동안에는 자동 발차기와 마을 수입의 절반이 쌓여요.</p>
+            <button id="closeOfflineBtn" class="sketch-btn bg-amber-300 px-6 py-2 text-sm font-bold w-full">좋아요!</button>
+        </div>
+    </div>
+
+    <!-- 1T 달성 축하 모달 -->
+    <div id="victoryModal" class="fixed inset-0 bg-black/60 z-[70] hidden items-center justify-center p-4">
+        <div class="sketch-card pop-in w-full max-w-sm p-6 bg-[#fffdf8] text-[#2d2926] text-center">
+            <div class="text-5xl mb-2">🏆🎉</div>
+            <h2 class="font-game text-2xl text-emerald-700 mb-2">축하합니다! 1조(1T) 달성!</h2>
+            <p class="text-sm text-stone-600 mb-4">내 마을 영토 1칸이 추가로 해금되었습니다! 계속해서 멋진 마을을 키워보세요.</p>
+            <button id="closeVictoryBtn" class="sketch-btn bg-amber-300 px-6 py-2.5 text-sm font-bold w-full">계속 즐기기</button>
+        </div>
+    </div>
+
+    <script>
+        const GOAL = 1_000_000_000_000;
+        const SAVE_KEY = 'twig_drop_1t_save_v4';
+
+        const TREE_SKINS = [
+            { id: 'default', name: '기본 침엽수', price: 0, bonus: 1, icon: '🌲', desc: '기본 스케치북 침엽수', particles: ['#2d2926', '#57534e', '#78716c'] },
+            { id: 'xmas', name: '크리스마스 트리', price: 5000, bonus: 1.5, icon: '🎄', desc: '반짝이는 별과 오너먼트 (힘 x1.5)', particles: ['#ef4444', '#facc15', '#16a34a'] },
+            { id: 'palm', name: '야자수', price: 50000, bonus: 2, icon: '🌴', desc: '시원한 해변 코코넛 나무 (힘 x2)', particles: ['#65a30d', '#92400e', '#facc15'] },
+            { id: 'cherry', name: '벚나무', price: 500000, bonus: 3, icon: '🌸', desc: '분홍 벚꽃 잎 흩날림 (힘 x3)', particles: ['#f472b6', '#fbcfe8', '#fda4af'] },
+            { id: 'gold', name: '황금 나무', price: 5000000, bonus: 5, icon: '✨', desc: '눈부신 황금 나무 (힘 x5)', particles: ['#facc15', '#fbbf24', '#fef08a'] },
+            { id: 'crystal', name: '수정 나무', price: 1e10, bonus: 8, icon: '💎', desc: '투명하게 빛나는 보석 나무 (힘 x8)', particles: ['#67e8f9', '#a5f3fc', '#38bdf8'] },
+            { id: 'rainbow', name: '무지개 나무', price: 1e14, bonus: 12, icon: '🌈', desc: '일곱 빛깔 무지개 나무 (힘 x12)', particles: ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#a855f7'] },
+            { id: 'space', name: '우주 나무', price: 1e18, bonus: 20, icon: '🌌', desc: '별이 박힌 밤하늘 나무 (힘 x20)', particles: ['#6366f1', '#c084fc', '#fef08a'] },
+            { id: 'world', name: '세계수', price: 1e25, bonus: 50, icon: '🌟', desc: '온 세상을 품은 전설의 나무 (힘 x50)', particles: ['#34d399', '#fde047', '#ffffff'] }
+        ];
+
+        const WALLS = [
+            { id: 'cream', name: '기본 크림', price: 0, cls: 'wall-cream' },
+            { id: 'sky', name: '파스텔 스카이', price: 2000, cls: 'wall-sky' },
+            { id: 'mint', name: '민트 스트라이프', price: 8000, cls: 'wall-mint' },
+            { id: 'brick', name: '따뜻한 벽돌', price: 25000, cls: 'wall-brick' },
+            { id: 'starry', name: '별밤 벽지', price: 100000, cls: 'wall-starry' }
+        ];
+
+        const FLOORS = [
+            { id: 'wood', name: '기본 원목', price: 0, cls: 'floor-wood' },
+            { id: 'lightwood', name: '밝은 마루', price: 2000, cls: 'floor-lightwood' },
+            { id: 'tile', name: '모던 타일', price: 8000, cls: 'floor-tile' },
+            { id: 'grass', name: '잔디 카펫', price: 25000, cls: 'floor-grass' },
+            { id: 'marble', name: '고급 대리석', price: 100000, cls: 'floor-marble' }
+        ];
+
+        // 스탠드 모양 이모지가 없어서 글자 크기에 맞춰 커지는 작은 그림을 쓴다
+        const LAMP_ICON = `<svg viewBox="0 0 32 32" style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em" aria-hidden="true"><path d="M8 14 L4 26 H28 L24 14 Z" fill="#fde68a" opacity="0.55"/><rect x="14.7" y="13" width="2.6" height="15" fill="#92400e"/><rect x="9" y="27" width="14" height="3.4" rx="1.7" fill="#78350f"/><path d="M11 2 H21 L26 14 H6 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+
+        const FURNITURES = [
+            { id: 'bed', name: '포근한 침대', icon: '🛏️', price: 1000 },
+            { id: 'desk', name: '공부 책상', icon: '🪑', price: 1500 },
+            { id: 'sofa', name: '푹신한 소파', icon: '🛋️', price: 2500 },
+            { id: 'tv', name: '대형 TV', icon: '📺', price: 4000 },
+            { id: 'plant', name: '초록 화분', icon: '🪴', price: 800 },
+            { id: 'books', name: '나무 책장', icon: '📚', price: 3000 },
+            { id: 'table', name: '티 테이블', icon: '🍵', price: 2000 },
+            { id: 'lamp', name: '무드 스탠드', icon: LAMP_ICON, price: 1200 },
+            { id: 'piano', name: '미니 피아노', icon: '🎹', price: 15000 },
+            { id: 'pc', name: '게이밍 PC', icon: '🖥️', price: 20000 }
+        ];
+
+        const HOUSE_EXTERIORS = [
+            { id: 'hut', name: '오두막', icon: '🛖', price: 0 },
+            { id: 'log', name: '통나무집', icon: '🏠', price: 10000 },
+            { id: 'brickhouse', name: '벽돌집', icon: '🏡', price: 50000 },
+            { id: 'duplex', name: '2층 양옥', icon: '🏘️', price: 200000 },
+            { id: 'villa', name: '모던 빌라', icon: '🏢', price: 1000000 },
+            { id: 'castle', name: '작은 성', icon: '🏰', price: 5000000 }
+        ];
+
+        const HOUSE_SIZES = [
+            { pyeong: 10, slots: 4, price: 0 },
+            { pyeong: 20, slots: 6, price: 5000 },
+            { pyeong: 30, slots: 8, price: 30000 },
+            { pyeong: 45, slots: 10, price: 150000 },
+            { pyeong: 60, slots: 12, price: 800000 }
+        ];
+
+        const BUILDINGS = [
+            { id: 'school', name: '학교', icon: '🏫', price: 5000, income: 50 },
+            { id: 'playground', name: '놀이터', icon: '🛝', price: 3000, income: 30 },
+            { id: 'store', name: '편의점', icon: '🏪', price: 8000, income: 90 },
+            { id: 'cafe', name: '카페', icon: '☕', price: 12000, income: 140 },
+            { id: 'fountain', name: '분수대', icon: '⛲', price: 15000, income: 180 },
+            { id: 'library', name: '도서관', icon: '📚', price: 25000, income: 300 },
+            { id: 'park', name: '공원', icon: '🌳', price: 35000, income: 420 },
+            { id: 'hospital', name: '병원', icon: '🏥', price: 80000, income: 1000 },
+            { id: 'stadium', name: '야구장', icon: '🏟️', price: 200000, income: 2800 },
+            { id: 'amusement', name: '놀이공원', icon: '🎡', price: 1e8, income: 5e6 },
+            { id: 'airport', name: '공항', icon: '✈️', price: 1e12, income: 5e10 },
+            { id: 'spacebase', name: '우주 기지', icon: '🚀', price: 1e18, income: 5e16 },
+            { id: 'cloudcity', name: '구름 도시', icon: '☁️', price: 1e22, income: 5e20 },
+            { id: 'galaxy', name: '은하 정거장', icon: '🪐', price: 1e26, income: 5e24 }
+        ];
+
+        // 오래된 안드로이드·윈도우에 없는 그림 글자(네모로 보임)는 비슷한 것으로 바꾼다
+        const EMOJI_FALLBACK = { '🛝': '🎠', '🛖': '⛺', '🪴': '🌱', '🪑': '📝', '🪐': '💫', '🪟': '🌄', '🪵': '🌰', '🧱': '🏠' };
+        const drawEmoji = (ch) => {
+            const c = document.createElement('canvas');
+            c.width = c.height = 24;
+            const g = c.getContext('2d', { willReadFrequently: true });
+            g.font = '18px sans-serif';
+            g.textBaseline = 'top';
+            g.fillText(ch, 0, 2);
+            return g.getImageData(0, 0, 24, 24).data.join();
+        };
+        const MISSING_EMOJI = drawEmoji('\u{1FAFF}'); // 아직 아무 그림도 없는 번호
+        const emojiCache = {};
+        function em(ch) {
+            if (!EMOJI_FALLBACK[ch]) return ch;
+            if (!(ch in emojiCache)) emojiCache[ch] = drawEmoji(ch) === MISSING_EMOJI ? EMOJI_FALLBACK[ch] : ch;
+            return emojiCache[ch];
+        }
+        [FURNITURES, HOUSE_EXTERIORS, BUILDINGS].forEach(list => list.forEach(item => { item.icon = em(item.icon); }));
+        {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (node.parentElement.tagName === 'SCRIPT') continue;
+                const text = node.data.replace(/\p{Extended_Pictographic}/gu, em);
+                if (text !== node.data) node.data = text;
+            }
+        }
+
+        // 게임을 꺼 둔 동안의 수익: 자동 발차기 + 마을 수입의 절반, 최대 8시간, 1분 넘게 꺼 뒀을 때만
+        const OFFLINE_RATE = 0.5;
+        const OFFLINE_MAX_SEC = 8 * 60 * 60;
+        const OFFLINE_MIN_SEC = 60;
+
+        const defaultState = {
+            dropped: 0,
+            money: 0,
+            powerLv: 1,
+            speedLv: 0,
+            valueLv: 0,
+            soundOn: true,
+            victoryShown: false,
+            theme: 'stickman',
+            ownedSkins: ['default'],
+            equippedSkin: 'default',
+            ownedWalls: ['cream'],
+            equippedWall: 'cream',
+            ownedFloors: ['wood'],
+            equippedFloor: 'wood',
+            ownedFurniture: [],
+            placedFurniture: [],
+            ownedExteriors: ['hut'],
+            equippedExterior: 'hut',
+            houseSizeIdx: 0,
+            townName: '나뭇가지 마을',
+            townTiles: [
+                { unlocked: true, building: null },
+                { unlocked: false, building: null },
+                { unlocked: false, building: null },
+                { unlocked: false, building: null },
+                { unlocked: false, building: null },
+                { unlocked: false, building: null },
+                { unlocked: false, building: null },
+                { unlocked: false, building: null },
+                { unlocked: false, building: null }
+            ]
+        };
+
+        let hasLoadedSave = false;
+        let state = loadState();
+        let buyMultiplier = 1;
+        let autoKickAcc = 0;
+        let townIncomeAcc = 0;
+        let lastFrameTime = performance.now();
+        let selectedTileIdx = null;
+        let tapCountSinceSave = 0;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    // 기존 저장 데이터의 구형 quizLv 필드는 안전하게 무시
+                    delete parsed.quizLv;
+                    hasLoadedSave = true;
+                    return { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+                }
+                return JSON.parse(JSON.stringify(defaultState));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        // 게임이 마지막으로 실제로 돌아간 시각 (꺼 둔 시간을 재는 기준)
+        let lastActiveAt = Date.now();
+
+        // 같은 기기에서 창(앱·브라우저)을 둘 켜면 나중에 켠 창만 저장한다
+        const ACTIVE_KEY = 'twig_drop_1t_active_window';
+        const windowId = Math.random().toString(36).slice(2) + Date.now();
+        let paused = false;
+        try { localStorage.setItem(ACTIVE_KEY, windowId); } catch (e) {}
+        function pauseIfOtherWindow() {
+            if (paused) return true;
+            let active = null;
+            try { active = localStorage.getItem(ACTIVE_KEY); } catch (e) {}
+            if (!active || active === windowId) return false;
+            paused = true;
+            openModal('pausedModal');
+            return true;
+        }
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        function saveState() {
+            if (pauseIfOtherWindow()) return;
+            state.lastSeen = lastActiveAt;
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('saveToast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        function getSkinBonus() {
+            const skin = TREE_SKINS.find(s => s.id === state.equippedSkin);
+            return skin ? skin.bonus : 1;
+        }
+        function getPowerPerKick() {
+            // 올림: 힘 1에서도 x1.5 스킨의 효과가 나게 한다 (1.5 → 2)
+            return Math.ceil(state.powerLv * Math.pow(2, Math.floor(state.powerLv / 10)) * getSkinBonus());
+        }
+        function getTwigValue() {
+            return Math.floor((1 + state.valueLv) * Math.pow(2, Math.floor(state.valueLv / 5)));
+        }
+        function getAutoSpeedPerSec() {
+            return state.speedLv <= 0 ? 0 : Number((state.speedLv * 0.5).toFixed(1));
+        }
+        function getTownIncomePerSec() {
+            return state.townTiles.reduce((sum, tile) => {
+                if (!tile.building) return sum;
+                const b = BUILDINGS.find(x => x.id === tile.building);
+                return sum + (b ? b.income : 0);
+            }, 0);
+        }
+
+        function getSingleCost(type, level) {
+            if (type === 'power') return Math.floor(100 * Math.pow(1.18, level - 1));
+            if (type === 'speed') return Math.floor(100 * Math.pow(1.24, level));
+            if (type === 'value') return Math.floor(2000 * Math.pow(1.42, level));
+            return 999999;
+        }
+
+        function getBulkPurchaseInfo(type) {
+            const maxCap = 9999;
+            const currentLv = type === 'power' ? state.powerLv : type === 'speed' ? state.speedLv : state.valueLv;
+            if (currentLv >= maxCap) return { count: 0, totalCost: 0, maxed: true };
+
+            if (buyMultiplier === 'MAX') {
+                let count = 0, totalCost = 0, lv = currentLv;
+                while (lv < maxCap) {
+                    const nextCost = getSingleCost(type, lv);
+                    if (totalCost + nextCost <= state.money) {
+                        totalCost += nextCost; count++; lv++;
+                    } else break;
+                }
+                if (count === 0) return { count: 1, totalCost: getSingleCost(type, currentLv), maxed: false, canAfford: false };
+                return { count, totalCost, maxed: false, canAfford: true };
+            }
+            const targetCount = Math.min(buyMultiplier, maxCap - currentLv);
+            let totalCost = 0;
+            for (let i = 0; i < targetCount; i++) totalCost += getSingleCost(type, currentLv + i);
+            return { count: targetCount, totalCost, maxed: false, canAfford: state.money >= totalCost };
+        }
+
+        const BIG_UNITS = [[1e36, '간'], [1e32, '구'], [1e28, '양'], [1e24, '자'], [1e20, '해'], [1e16, '경']];
+        function formatKorean(num) {
+            for (const [size, unit] of BIG_UNITS) {
+                if (num >= size) return (num / size).toFixed(2).replace(/\.00$/, '') + unit;
+            }
+            if (num >= 1_000_000_000_000) return (num / 1_000_000_000_000).toFixed(2).replace(/\.00$/, '') + '조';
+            if (num >= 100_000_000) return (num / 100_000_000).toFixed(2).replace(/\.00$/, '') + '억';
+            if (num >= 10_000) return (num / 10_000).toFixed(1).replace(/\.0$/, '') + '만';
+            return Math.floor(num).toLocaleString('ko-KR');
+        }
+
+        let audioCtx = null;
+        function playTone(freqStart, freqEnd, dur, type = 'triangle', vol = 0.12) {
+            if (!state.soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(freqStart, now);
+                osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + dur);
+            } catch (e) {}
+        }
+
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            const parent = canvas.parentElement;
+            if (!parent) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function spawnBranches(count, originX, originY) {
+            const skin = TREE_SKINS.find(s => s.id === state.equippedSkin) || TREE_SKINS[0];
+            const colors = skin.particles;
+            const maxSpawn = Math.min(Math.ceil(count), 16);
+            for (let i = 0; i < maxSpawn; i++) {
+                particles.push({
+                    x: originX + (Math.random() - 0.5) * 180,
+                    y: originY + (Math.random() - 0.5) * 120,
+                    vx: (Math.random() - 0.5) * 6.5,
+                    vy: -2.2 - Math.random() * 4,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.28,
+                    size: 10 + Math.random() * 9,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    isPetal: state.equippedSkin === 'cherry'
+                });
+            }
+            if (particles.length > 140) particles = particles.slice(-140);
+        }
+
+        function updateAndDrawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vy += p.isPetal ? 0.12 : 0.22;
+                p.x += p.vx + (p.isPetal ? Math.sin(p.y / 16) * 0.8 : 0);
+                p.y += p.vy;
+                p.rot += p.vRot;
+                if (p.y > canvas.height - 64) p.alpha -= 0.05;
+                if (p.alpha <= 0 || p.y > canvas.height + 30) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                if (p.isPetal) {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size * 0.55, p.size * 0.35, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.strokeStyle = p.color;
+                    ctx.lineWidth = 3.2;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(-p.size / 2, 0);
+                    ctx.lineTo(p.size / 2, 0);
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(p.size * 0.28, -p.size * 0.28);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        const gameStage = document.getElementById('gameStage');
+        const treeSvg = document.getElementById('treeSvg');
+        const stickmanSvg = document.getElementById('stickmanSvg');
+        const stickmanBody = document.getElementById('stickmanBody');
+        const themeBgLayer = document.getElementById('themeBgLayer');
+        const groundBar = document.getElementById('groundBar');
+        const popupLayer = document.getElementById('popupLayer');
+        const upgradeDrawer = document.getElementById('upgradeDrawer');
+
+        function applyTheme(themeName) {
+            const valid = ['stickman', 'comic', 'crayon', 'realistic'];
+            state.theme = valid.includes(themeName) ? themeName : 'stickman';
+            document.body.setAttribute('data-theme', state.theme);
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === state.theme);
+            });
+            renderThemeArt(state.theme);
+            saveState();
+        }
+
+        function renderTreeSVG() {
+            const skin = state.equippedSkin;
+            if (skin === 'palm') {
+                treeSvg.innerHTML = `
+                    <ellipse cx="160" cy="408" rx="85" ry="10" fill="rgba(0,0,0,0.18)"/>
+                    <path d="M145,406 Q165,300 155,155 L175,155 Q188,300 175,406 Z" fill="#a16207" stroke="#2d2926" stroke-width="3.5"/>
+                    <path d="M165,155 Q80,105 30,180 Q95,145 165,165 Z" fill="#65a30d" stroke="#2d2926" stroke-width="3"/>
+                    <path d="M165,155 Q250,105 295,180 Q230,145 165,165 Z" fill="#84cc16" stroke="#2d2926" stroke-width="3"/>
+                    <path d="M165,155 Q110,60 55,95 Q115,105 165,155 Z" fill="#4d7c0f" stroke="#2d2926" stroke-width="3"/>
+                    <path d="M165,155 Q220,60 275,95 Q215,105 165,155 Z" fill="#65a30d" stroke="#2d2926" stroke-width="3"/>
+                    <circle cx="152" cy="172" r="10" fill="#78350f" stroke="#2d2926" stroke-width="2.5"/>
+                    <circle cx="174" cy="174" r="10" fill="#78350f" stroke="#2d2926" stroke-width="2.5"/>
+                `;
+                return;
+            }
+            if (skin === 'cherry') {
+                treeSvg.innerHTML = `
+                    <ellipse cx="160" cy="408" rx="95" ry="12" fill="rgba(244,114,182,0.28)"/>
+                    <path d="M142,270 L132,406 L188,406 L178,270 Z" fill="#7c2d12" stroke="#2d2926" stroke-width="3.5"/>
+                    <circle cx="160" cy="170" r="95" fill="#fbcfe8" stroke="#2d2926" stroke-width="3.5"/>
+                    <circle cx="95" cy="195" r="65" fill="#f9a8d4" stroke="#2d2926" stroke-width="3.5"/>
+                    <circle cx="225" cy="195" r="65" fill="#f9a8d4" stroke="#2d2926" stroke-width="3.5"/>
+                    <circle cx="160" cy="115" r="60" fill="#fdf2f8" stroke="#2d2926" stroke-width="3.5"/>
+                `;
+                return;
+            }
+            const isXmas = skin === 'xmas';
+            const isGold = skin === 'gold';
+            const isStick = state.theme === 'stickman' && skin === 'default';
+
+            const trunkFill = isGold ? '#b45309' : (isStick ? '#fffdf8' : '#7c2d12');
+            const leafMain = isGold ? '#facc15' : (isXmas ? '#15803d' : (isStick ? '#fffdf8' : '#22c55e'));
+            const leafAlt = isGold ? '#fde047' : (isXmas ? '#16a34a' : (isStick ? '#fffdf8' : '#16a34a'));
+
+            let deco = '';
+            if (isXmas) {
+                deco = `
+                    <text x="160" y="34" font-size="36" text-anchor="middle">⭐</text>
+                    <circle cx="120" cy="240" r="8" fill="#ef4444" stroke="#2d2926" stroke-width="2"/>
+                    <circle cx="205" cy="260" r="8" fill="#facc15" stroke="#2d2926" stroke-width="2"/>
+                    <circle cx="145" cy="170" r="7" fill="#38bdf8" stroke="#2d2926" stroke-width="2"/>
+                    <circle cx="185" cy="200" r="7" fill="#ef4444" stroke="#2d2926" stroke-width="2"/>
+                    <circle cx="95" cy="305" r="9" fill="#facc15" stroke="#2d2926" stroke-width="2"/>
+                    <circle cx="230" cy="310" r="9" fill="#ef4444" stroke="#2d2926" stroke-width="2"/>
+                `;
+            } else if (isGold) {
+                deco = `<text x="160" y="42" font-size="34" text-anchor="middle">✨</text>`;
+            }
+
+            // 후반 스킨: 아래층부터 위층까지 7가지 색 + 장식
+            const star = (x, y, r, c = '#fef9c3') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+            const late = {
+                crystal: {
+                    trunk: '#0e7490',
+                    leaves: ['#22d3ee', '#67e8f9', '#38bdf8', '#a5f3fc', '#22d3ee', '#cffafe', '#67e8f9'],
+                    deco: `<text x="160" y="42" font-size="32" text-anchor="middle">💎</text>
+                        <path d="M105,318 L125,270 M200,318 L190,272 M130,236 L145,200 M178,164 L170,132" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.8"/>`
+                },
+                rainbow: {
+                    trunk: '#7c2d12',
+                    leaves: ['#a855f7', '#6366f1', '#3b82f6', '#22c55e', '#facc15', '#fb923c', '#ef4444'],
+                    deco: `<text x="160" y="40" font-size="34" text-anchor="middle">🌈</text>`
+                },
+                space: {
+                    trunk: '#312e81',
+                    leaves: ['#1e1b4b', '#312e81', '#3730a3', '#4c1d95', '#5b21b6', '#6d28d9', '#7c3aed'],
+                    deco: `<text x="160" y="42" font-size="32" text-anchor="middle">🌙</text>
+                        ${star(80, 318, 4)}${star(150, 312, 3)}${star(235, 320, 4)}${star(110, 278, 3)}${star(205, 270, 4)}${star(140, 238, 3)}${star(185, 230, 3)}${star(160, 195, 4)}${star(148, 160, 3)}${star(170, 125, 3)}
+                        <text x="215" y="300" font-size="26" text-anchor="middle">${em('🪐')}</text>`
+                },
+                world: {
+                    trunk: '#a16207',
+                    leaves: ['#047857', '#059669', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0', '#fde047'],
+                    deco: `<text x="160" y="44" font-size="38" text-anchor="middle">🌟</text>
+                        ${star(70, 318, 7, '#fde047')}${star(250, 318, 7, '#fde047')}${star(105, 280, 6, '#fef08a')}${star(215, 280, 6, '#fef08a')}${star(125, 240, 6, '#fde047')}${star(195, 240, 6, '#fde047')}${star(160, 205, 6, '#fef08a')}
+                        <text x="160" y="312" font-size="30" text-anchor="middle">🌍</text>`
+                }
+            }[skin];
+            const trunk = late ? late.trunk : trunkFill;
+            const leaf = (i) => late ? late.leaves[i] : (i % 2 === 0 ? leafMain : leafAlt);
+            if (late) deco = late.deco;
+
+            treeSvg.innerHTML = `
+                <ellipse cx="160" cy="408" rx="95" ry="11" fill="rgba(45,41,38,0.16)"/>
+                <path d="M138,310 L130,406 L190,406 L182,310 Z" fill="${trunk}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="160,218 24,332 296,332" fill="${leaf(0)}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="160,180 46,292 274,292" fill="${leaf(1)}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="160,145 70,252 250,252" fill="${leaf(2)}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="160,114 92,214 228,214" fill="${leaf(3)}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="160,84 110,178 210,178" fill="${leaf(4)}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="160,56 126,142 194,142" fill="${leaf(5)}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                <polygon points="160,28 140,104 180,104" fill="${leaf(6)}" stroke="#2d2926" stroke-width="3.5" stroke-linejoin="round"/>
+                ${deco}
+            `;
+        }
+
+        function renderThemeArt(theme) {
+            if (theme === 'stickman') {
+                themeBgLayer.innerHTML = `<svg class="absolute top-20 left-8 w-20 h-10 opacity-40" viewBox="0 0 100 50"><path d="M20,40 Q10,40 10,30 Q10,20 22,20 Q28,8 42,10 Q55,5 65,16 Q78,14 82,25 Q92,25 90,35 Q90,40 80,40 Z" fill="none" stroke="#2d2926" stroke-width="2.5" stroke-dasharray="4 2"/></svg>`;
+                groundBar.style.backgroundColor = '#efe9db';
+                stickmanBody.innerHTML = `
+                    <circle cx="40" cy="24" r="11" fill="#fffdf8" stroke="#2d2926" stroke-width="3.8"/>
+                    <circle cx="44" cy="22" r="1.8" fill="#2d2926"/>
+                    <line x1="40" y1="35" x2="40" y2="62" stroke="#2d2926" stroke-width="3.8" stroke-linecap="round"/>
+                    <path d="M40,42 L26,50 M40,42 L56,46" stroke="#2d2926" stroke-width="3.6" stroke-linecap="round"/>
+                    <line x1="40" y1="62" x2="29" y2="96" stroke="#2d2926" stroke-width="3.8" stroke-linecap="round"/>
+                    <line x1="40" y1="62" x2="56" y2="92" stroke="#2d2926" stroke-width="4" stroke-linecap="round"/>
+                `;
+            } else if (theme === 'comic') {
+                themeBgLayer.innerHTML = `<div class="absolute top-24 left-6 font-game text-2xl md:text-3xl text-red-600 comic-sfx rotate-6">두둥!!</div>`;
+                groundBar.style.backgroundColor = '#facc15';
+                stickmanBody.innerHTML = `
+                    <circle cx="40" cy="24" r="12" fill="#fde68a" stroke="#111" stroke-width="4"/>
+                    <path d="M28,20 Q40,15 52,20" stroke="#dc2626" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <circle cx="44" cy="24" r="2" fill="#111"/>
+                    <line x1="40" y1="36" x2="40" y2="62" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M40,42 L24,52 M40,42 L58,44" stroke="#111" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="40" y1="62" x2="27" y2="96" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="40" y1="62" x2="58" y2="92" stroke="#111" stroke-width="5.5" stroke-linecap="round"/>
+                `;
+            } else if (theme === 'crayon') {
+                themeBgLayer.innerHTML = `<svg class="absolute top-20 left-6 w-24 h-12 opacity-90" viewBox="0 0 100 50"><path d="M20,40 Q8,40 10,28 Q12,16 25,18 Q32,6 46,10 Q58,4 68,16 Q82,14 84,26 Q94,28 90,38 Z" fill="#fff" stroke="#a5d8ff" stroke-width="3"/></svg>`;
+                groundBar.style.backgroundColor = '#86d658';
+                stickmanBody.innerHTML = `
+                    <ellipse cx="42" cy="28" rx="14" ry="12" fill="#ffe0bd" stroke="#4a3728" stroke-width="3"/>
+                    <path d="M29,24 Q34,14 48,17 Q54,19 52,25" fill="#2d2926"/>
+                    <rect x="31" y="40" width="18" height="20" rx="6" fill="#ef4444" stroke="#4a3728" stroke-width="3"/>
+                    <rect x="31" y="57" width="18" height="14" rx="5" fill="#facc15" stroke="#4a3728" stroke-width="3"/>
+                    <line x1="36" y1="71" x2="31" y2="95" stroke="#ffe0bd" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="45" y1="71" x2="57" y2="92" stroke="#ffe0bd" stroke-width="6" stroke-linecap="round"/>
+                `;
+            } else {
+                themeBgLayer.innerHTML = `<div class="absolute inset-0 bg-gradient-to-tr from-transparent via-amber-100/15 to-amber-200/35"></div>`;
+                groundBar.style.backgroundColor = '#3f6212';
+                stickmanBody.innerHTML = `
+                    <circle cx="40" cy="22" r="9.5" fill="#f1c27d" stroke="#1e293b" stroke-width="2"/>
+                    <path d="M30,19 Q40,10 51,19 Z" fill="#0f172a"/>
+                    <rect x="33" y="32" width="14" height="28" rx="4" fill="#0284c7" stroke="#0f172a" stroke-width="1.5"/>
+                    <line x1="36" y1="60" x2="29" y2="95" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="44" y1="60" x2="55" y2="92" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                `;
+            }
+            renderTreeSVG();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.main-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+            });
+            if (tabName !== 'tree') upgradeDrawer.classList.remove('open');
+            if (tabName === 'tree') resizeCanvas();
+            if (tabName === 'shop') renderShop();
+            if (tabName === 'house') renderHouse();
+            if (tabName === 'town') renderTown();
+        }
+
+        // 아직 사지 않은 물건의 버튼에 가격을 적어 두면, 돈이 바뀔 때 refreshBuyButtons 가 켜고 끈다
+        function buyAttrs(price, onCls, offCls) {
+            return `data-price="${price}" data-on="${onCls}" data-off="${offCls}"`;
+        }
+        function refreshBuyButtons() {
+            document.querySelectorAll('button[data-price]').forEach(btn => {
+                const canBuy = state.money >= Number(btn.dataset.price);
+                if (btn.disabled === !canBuy) return;
+                btn.disabled = !canBuy;
+                const onCls = (btn.dataset.on || '').split(' ').filter(Boolean);
+                const offCls = (btn.dataset.off || '').split(' ').filter(Boolean);
+                btn.classList.remove(...(canBuy ? offCls : onCls));
+                btn.classList.add(...(canBuy ? onCls : offCls));
+            });
+        }
+
+        function renderShop() {
+            document.getElementById('shopSkinsContainer').innerHTML = TREE_SKINS.map(skin => {
+                const owned = state.ownedSkins.includes(skin.id);
+                const equipped = state.equippedSkin === skin.id;
+                const canBuy = state.money >= skin.price;
+                return `
+                    <div class="border-2 border-[#2d2926] rounded-2xl p-3 bg-stone-50 flex flex-col justify-between gap-2 text-[#2d2926]">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-4xl">${skin.icon}</span>
+                                <span class="text-[11px] font-bold bg-amber-200 border border-[#2d2926] px-2 py-0.5 rounded-full">힘 x${skin.bonus}</span>
+                            </div>
+                            <h3 class="font-game text-lg mt-1">${skin.name}</h3>
+                            <p class="text-xs text-stone-600">${skin.desc}</p>
+                        </div>
+                        <button onclick="handleSkinAction('${skin.id}')" ${owned ? '' : buyAttrs(skin.price, 'bg-amber-300', 'bg-stone-200')} class="sketch-btn w-full py-2 text-xs font-bold ${equipped ? 'bg-emerald-500 text-white' : (owned ? 'bg-sky-200' : (canBuy ? 'bg-amber-300' : 'bg-stone-200'))}" ${(!owned && !canBuy) ? 'disabled' : ''}>
+                            ${equipped ? '✅ 장착 중' : (owned ? '장착하기' : `구매 (${formatKorean(skin.price)}원)`)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('shopWallsGrid').innerHTML = WALLS.map(w => {
+                const owned = state.ownedWalls.includes(w.id);
+                const equipped = state.equippedWall === w.id;
+                const canBuy = state.money >= w.price;
+                return `
+                    <div class="border-2 border-[#2d2926] rounded-xl p-2.5 bg-white flex flex-col gap-2 text-[#2d2926]">
+                        <div class="h-12 rounded-lg border-2 border-[#2d2926] ${w.cls}"></div>
+                        <div class="font-game text-sm text-center">${w.name}</div>
+                        <button onclick="handleWallAction('${w.id}')" ${owned ? '' : buyAttrs(w.price, 'bg-amber-300', 'bg-stone-200')} class="sketch-btn w-full py-1.5 text-[11px] font-bold ${equipped ? 'bg-emerald-500 text-white' : (owned ? 'bg-sky-200' : (canBuy ? 'bg-amber-300' : 'bg-stone-200'))}" ${(!owned && !canBuy) ? 'disabled' : ''}>
+                            ${equipped ? '장착 중' : (owned ? '장착' : formatKorean(w.price) + '원')}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('shopFloorsGrid').innerHTML = FLOORS.map(f => {
+                const owned = state.ownedFloors.includes(f.id);
+                const equipped = state.equippedFloor === f.id;
+                const canBuy = state.money >= f.price;
+                return `
+                    <div class="border-2 border-[#2d2926] rounded-xl p-2.5 bg-white flex flex-col gap-2 text-[#2d2926]">
+                        <div class="h-12 rounded-lg border-2 border-[#2d2926] ${f.cls}"></div>
+                        <div class="font-game text-sm text-center">${f.name}</div>
+                        <button onclick="handleFloorAction('${f.id}')" ${owned ? '' : buyAttrs(f.price, 'bg-amber-300', 'bg-stone-200')} class="sketch-btn w-full py-1.5 text-[11px] font-bold ${equipped ? 'bg-emerald-500 text-white' : (owned ? 'bg-sky-200' : (canBuy ? 'bg-amber-300' : 'bg-stone-200'))}" ${(!owned && !canBuy) ? 'disabled' : ''}>
+                            ${equipped ? '장착 중' : (owned ? '장착' : formatKorean(f.price) + '원')}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('shopFurnitureContainer').innerHTML = FURNITURES.map(item => {
+                const owned = state.ownedFurniture.includes(item.id);
+                const canBuy = state.money >= item.price;
+                return `
+                    <div class="border-2 border-[#2d2926] rounded-xl p-2.5 bg-white flex flex-col items-center gap-1.5 text-[#2d2926]">
+                        <span class="text-4xl">${item.icon}</span>
+                        <div class="font-game text-sm">${item.name}</div>
+                        <button onclick="buyFurniture('${item.id}')" ${owned ? '' : buyAttrs(item.price, 'bg-amber-300', 'bg-stone-200')} class="sketch-btn w-full py-1.5 text-[11px] font-bold ${owned ? 'bg-emerald-100 text-emerald-800' : (canBuy ? 'bg-amber-300' : 'bg-stone-200')}" ${(owned || !canBuy) ? 'disabled' : ''}>
+                            ${owned ? '보유 중' : formatKorean(item.price) + '원'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.handleSkinAction = (id) => {
+            const skin = TREE_SKINS.find(s => s.id === id);
+            if (!skin) return;
+            if (!state.ownedSkins.includes(id)) {
+                if (state.money < skin.price) return;
+                state.money -= skin.price;
+                state.ownedSkins.push(id);
+                playTone(520, 780, 0.16, 'sine');
+            }
+            state.equippedSkin = id;
+            renderTreeSVG(); renderShop(); updateUI(); saveState();
+        };
+
+        window.handleWallAction = (id) => {
+            const w = WALLS.find(x => x.id === id);
+            if (!w) return;
+            if (!state.ownedWalls.includes(id)) {
+                if (state.money < w.price) return;
+                state.money -= w.price;
+                state.ownedWalls.push(id);
+                playTone(520, 780, 0.16, 'sine');
+            }
+            state.equippedWall = id;
+            renderShop(); renderHouse(); updateUI(); saveState();
+        };
+
+        window.handleFloorAction = (id) => {
+            const f = FLOORS.find(x => x.id === id);
+            if (!f) return;
+            if (!state.ownedFloors.includes(id)) {
+                if (state.money < f.price) return;
+                state.money -= f.price;
+                state.ownedFloors.push(id);
+                playTone(520, 780, 0.16, 'sine');
+            }
+            state.equippedFloor = id;
+            renderShop(); renderHouse(); updateUI(); saveState();
+        };
+
+        window.buyFurniture = (id) => {
+            const item = FURNITURES.find(x => x.id === id);
+            if (!item || state.ownedFurniture.includes(id) || state.money < item.price) return;
+            state.money -= item.price;
+            state.ownedFurniture.push(id);
+            playTone(520, 820, 0.18, 'sine');
+            renderShop(); renderHouse(); updateUI(); saveState();
+        };
+
+        function renderHouse() {
+            const ext = HOUSE_EXTERIORS.find(e => e.id === state.equippedExterior) || HOUSE_EXTERIORS[0];
+            const size = HOUSE_SIZES[state.houseSizeIdx] || HOUSE_SIZES[0];
+            document.getElementById('houseExteriorEmoji').textContent = ext.icon;
+            document.getElementById('houseExteriorName').textContent = ext.name;
+            document.getElementById('houseSizeBadge').textContent = `${size.pyeong}평 (슬롯 ${size.slots}개)`;
+
+            document.getElementById('houseExteriorSelector').innerHTML = HOUSE_EXTERIORS.map(e => {
+                const owned = state.ownedExteriors.includes(e.id);
+                const active = state.equippedExterior === e.id;
+                const canBuy = state.money >= e.price;
+                return `
+                    <button onclick="handleExteriorAction('${e.id}')" ${owned ? '' : buyAttrs(e.price, 'bg-amber-100', 'bg-stone-100')} class="sketch-btn p-1.5 text-center flex flex-col items-center ${active ? 'bg-emerald-200' : (owned ? 'bg-white' : (canBuy ? 'bg-amber-100' : 'bg-stone-100'))}" ${(!owned && !canBuy) ? 'disabled' : ''}>
+                        <span class="text-xl">${e.icon}</span>
+                        <span class="text-[10px] font-bold">${e.name}</span>
+                        <span class="text-[9px] text-stone-600">${owned ? (active ? '선택됨' : '변경') : formatKorean(e.price) + '원'}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const nextSize = HOUSE_SIZES[state.houseSizeIdx + 1];
+            const upBtn = document.getElementById('upgradeHouseSizeBtn');
+            if (nextSize) {
+                upBtn.dataset.price = nextSize.price;
+                upBtn.disabled = state.money < nextSize.price;
+                upBtn.textContent = `⬆️ ${nextSize.pyeong}평 확장 (${formatKorean(nextSize.price)}원)`;
+            } else {
+                delete upBtn.dataset.price;
+                upBtn.disabled = true;
+                upBtn.textContent = `✨ 최대 평수 (60평)`;
+            }
+
+            const wall = WALLS.find(w => w.id === state.equippedWall) || WALLS[0];
+            const floor = FLOORS.find(f => f.id === state.equippedFloor) || FLOORS[0];
+            document.getElementById('houseWallArea').className = `${wall.cls} flex-1 p-3 flex items-end justify-center relative min-h-[70px]`;
+            document.getElementById('houseFloorArea').className = `${floor.cls} p-3 border-t-4 border-[#2d2926]`;
+
+            document.getElementById('placedCountText').textContent = state.placedFurniture.length;
+            document.getElementById('maxSlotText').textContent = size.slots;
+
+            let slotsHtml = '';
+            for (let i = 0; i < size.slots; i++) {
+                const fId = state.placedFurniture[i];
+                const f = fId ? FURNITURES.find(x => x.id === fId) : null;
+                slotsHtml += `
+                    <div onclick="${f ? `toggleFurniture('${f.id}')` : ''}" class="h-16 rounded-xl border-2 border-dashed border-[#2d2926]/50 bg-white/65 flex flex-col items-center justify-center ${f ? 'cursor-pointer hover:bg-rose-50' : ''}">
+                        ${f ? `<span class="text-2xl">${f.icon}</span><span class="text-[10px] font-bold">${f.name}</span>` : `<span class="text-[10px] text-stone-400">빈 공간</span>`}
+                    </div>
+                `;
+            }
+            document.getElementById('roomGrid').innerHTML = slotsHtml;
+
+            const inv = document.getElementById('ownedFurnitureList');
+            inv.innerHTML = state.ownedFurniture.length === 0
+                ? `<p class="text-xs text-stone-500">아직 구매한 가구가 없습니다. [상점] 탭에서 가구를 구매해 보세요!</p>`
+                : state.ownedFurniture.map(fId => {
+                    const f = FURNITURES.find(x => x.id === fId);
+                    const placed = state.placedFurniture.includes(fId);
+                    return `
+                        <button onclick="toggleFurniture('${fId}')" class="sketch-btn px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 ${placed ? 'bg-emerald-200' : 'bg-white'}">
+                            <span>${f.icon}</span><span>${f.name}</span><span class="text-[10px]">${placed ? '(배치됨)' : '(배치)'}</span>
+                        </button>
+                    `;
+                }).join('');
+        }
+
+        window.handleExteriorAction = (id) => {
+            const e = HOUSE_EXTERIORS.find(x => x.id === id);
+            if (!e) return;
+            if (!state.ownedExteriors.includes(id)) {
+                if (state.money < e.price) return;
+                state.money -= e.price;
+                state.ownedExteriors.push(id);
+                playTone(520, 780, 0.16, 'sine');
+            }
+            state.equippedExterior = id;
+            renderHouse(); updateUI(); saveState();
+        };
+
+        window.toggleFurniture = (id) => {
+            const idx = state.placedFurniture.indexOf(id);
+            const size = HOUSE_SIZES[state.houseSizeIdx];
+            if (idx > -1) state.placedFurniture.splice(idx, 1);
+            else if (state.placedFurniture.length < size.slots) state.placedFurniture.push(id);
+            renderHouse(); saveState();
+        };
+
+        function renderTown() {
+            const nameInput = document.getElementById('townNameInput');
+            if (document.activeElement !== nameInput) nameInput.value = state.townName;
+            document.getElementById('unlockedTilesCount').textContent = state.townTiles.filter(t => t.unlocked).length;
+            document.getElementById('trillionMilestones').textContent = Math.floor(state.dropped / GOAL);
+
+            document.getElementById('townGrid').innerHTML = state.townTiles.map((tile, idx) => {
+                if (!tile.unlocked) {
+                    return `
+                        <button onclick="tryUnlockTile(${idx})" class="sketch-btn bg-stone-200 h-24 sm:h-28 flex flex-col items-center justify-center p-2 text-stone-600">
+                            <span class="text-2xl mb-1">🔒</span>
+                            <span class="text-[11px] font-bold">영토 ${idx + 1}</span>
+                            <span class="text-[10px]">1T 달성 시 해금</span>
+                        </button>
+                    `;
+                }
+                const b = tile.building ? BUILDINGS.find(x => x.id === tile.building) : null;
+                return `
+                    <button onclick="openBuildModal(${idx})" class="sketch-btn ${b ? 'bg-emerald-100' : 'bg-lime-50 hover:bg-lime-100'} h-24 sm:h-28 flex flex-col items-center justify-center p-2 text-[#2d2926]">
+                        <span class="text-3xl sm:text-4xl mb-1">${b ? b.icon : '➕'}</span>
+                        <span class="font-game text-xs sm:text-sm">${b ? b.name : '건물 짓기'}</span>
+                        ${b ? `<span class="text-[10px] font-bold text-emerald-700">+${formatKorean(b.income)}원/초</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.tryUnlockTile = (idx) => {
+            const milestones = Math.floor(state.dropped / GOAL);
+            const unlockedCount = state.townTiles.filter(t => t.unlocked).length;
+            if (milestones >= unlockedCount) {
+                state.townTiles[idx].unlocked = true;
+                playTone(520, 880, 0.2, 'sine');
+                renderTown(); saveState();
+            }
+        };
+
+        window.openBuildModal = (idx) => {
+            selectedTileIdx = idx;
+            const currentId = state.townTiles[idx].building;
+            document.getElementById('buildingOptionsGrid').innerHTML = BUILDINGS.map(b => {
+                const canBuy = state.money >= b.price;
+                if (b.id === currentId) {
+                    return `
+                        <button disabled class="sketch-btn p-2.5 flex flex-col items-center text-center bg-emerald-200">
+                            <span class="text-3xl mb-1">${b.icon}</span>
+                            <span class="font-game text-sm">${b.name}</span>
+                            <span class="text-[10px] text-emerald-700 font-bold">+${formatKorean(b.income)}원/초</span>
+                            <span class="text-[10px] font-bold">지금 건물</span>
+                        </button>
+                    `;
+                }
+                return `
+                    <button onclick="constructBuilding('${b.id}')" ${buyAttrs(b.price, 'bg-white hover:bg-amber-50', 'bg-stone-100')} class="sketch-btn p-2.5 flex flex-col items-center text-center ${canBuy ? 'bg-white hover:bg-amber-50' : 'bg-stone-100'}" ${!canBuy ? 'disabled' : ''}>
+                        <span class="text-3xl mb-1">${b.icon}</span>
+                        <span class="font-game text-sm">${b.name}</span>
+                        <span class="text-[10px] text-emerald-700 font-bold">+${formatKorean(b.income)}원/초</span>
+                        <span class="text-[10px] text-amber-700 font-bold">${formatKorean(b.price)}원</span>
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('buildModal').classList.remove('hidden');
+            document.getElementById('buildModal').classList.add('flex');
+        };
+
+        let pendingBuildingId = null;
+        function closeReplaceModal() {
+            pendingBuildingId = null;
+            document.getElementById('replaceModal').classList.add('hidden');
+            document.getElementById('replaceModal').classList.remove('flex');
+        }
+
+        window.constructBuilding = (bId, confirmed = false) => {
+            if (selectedTileIdx === null) return;
+            const b = BUILDINGS.find(x => x.id === bId);
+            if (!b || state.money < b.price) return;
+            const current = BUILDINGS.find(x => x.id === state.townTiles[selectedTileIdx].building);
+            if (current && current.id === bId) return;
+            if (current && !confirmed) {
+                pendingBuildingId = bId;
+                document.getElementById('replaceFromTo').textContent = `${current.icon} ${current.name} → ${b.icon} ${b.name}`;
+                document.getElementById('replacePaidText').textContent = `${current.name}에 먼저 쓴 돈 ${formatKorean(current.price)}원은 돌려받지 못해요.`;
+                document.getElementById('replaceCostText').textContent = `${b.name} 짓는 값: ${formatKorean(b.price)}원`;
+                document.getElementById('replaceModal').classList.remove('hidden');
+                document.getElementById('replaceModal').classList.add('flex');
+                return;
+            }
+            state.money -= b.price;
+            state.townTiles[selectedTileIdx].building = bId;
+            playTone(520, 880, 0.2, 'sine');
+            document.getElementById('buildModal').classList.add('hidden');
+            document.getElementById('buildModal').classList.remove('flex');
+            renderTown(); updateUI(); saveState();
+        };
+
+        function createPopup(x, y, text, colorClass, sizeClass) {
+            const el = document.createElement('div');
+            el.className = `popup-text ${colorClass} ${sizeClass}`;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.textContent = text;
+            popupLayer.appendChild(el);
+            setTimeout(() => el.remove(), 860);
+        }
+
+        // times: 밀린 자동 발차기를 한 번에 계산할 때의 횟수
+        function performKick(clientX, clientY, isManual = true, times = 1) {
+            const power = getPowerPerKick() * times;
+            const value = getTwigValue();
+            const earnedMoney = power * value;
+
+            state.dropped += power;
+            state.money += earnedMoney;
+
+            checkMilestones();
+
+            const px = clientX ? clientX : window.innerWidth * 0.5;
+            const py = clientY ? clientY : window.innerHeight * 0.45;
+
+            if (isManual) {
+                playTone(170, 55, 0.08, state.theme === 'comic' ? 'square' : 'triangle', 0.14);
+                treeSvg.classList.remove('tree-shaking');
+                stickmanSvg.classList.remove('char-kicking');
+                void treeSvg.offsetWidth;
+                treeSvg.classList.add('tree-shaking');
+                stickmanSvg.classList.add('char-kicking');
+
+                spawnBranches(Math.max(4, Math.log10(power + 1) * 5), window.innerWidth * 0.52, window.innerHeight * 0.42);
+                createPopup(px, py - 10, `-${formatKorean(power)}개`, 'text-emerald-700', 'text-lg md:text-xl');
+                createPopup(px + 20, py + 12, `+${formatKorean(earnedMoney)}원`, 'text-amber-600', 'text-base md:text-lg');
+
+                if (state.theme === 'comic') {
+                    const sfxList = ['퍽!', '콰직!', '우당탕!', '쿵!'];
+                    createPopup(px - 26, py - 24, sfxList[Math.floor(Math.random() * sfxList.length)], 'text-red-600 comic-sfx', 'text-2xl');
+                }
+
+                // 탭 도중 주기적으로 자동 저장 (10회마다)
+                tapCountSinceSave++;
+                if (tapCountSinceSave >= 10) {
+                    tapCountSinceSave = 0;
+                    saveState();
+                }
+            } else {
+                spawnBranches(3 * times, window.innerWidth * 0.52, window.innerHeight * 0.42);
+            }
+
+            updateUI();
+        }
+
+        // 떨어뜨린 개수가 늘어난 뒤: 1조 개마다 땅을 열고, 첫 1조면 축하 창을 띄운다
+        function checkMilestones() {
+            const milestones = Math.floor(state.dropped / GOAL);
+            let unlockedCount = state.townTiles.filter(t => t.unlocked).length;
+            let opened = false;
+            while (milestones >= unlockedCount && unlockedCount < state.townTiles.length) {
+                state.townTiles.find(t => !t.unlocked).unlocked = true;
+                unlockedCount++;
+                opened = true;
+            }
+            if (opened && !document.getElementById('tab-town').classList.contains('hidden')) renderTown();
+
+            if (state.dropped >= GOAL && !state.victoryShown) {
+                state.victoryShown = true;
+                document.getElementById('victoryModal').classList.remove('hidden');
+                document.getElementById('victoryModal').classList.add('flex');
+                saveState();
+            }
+        }
+
+        // 다음 땅까지의 진행: 땅이 n칸 열려 있으면 다음 땅은 n조 개에서 열린다
+        function getLandProgress() {
+            const unlocked = state.townTiles.filter(t => t.unlocked).length;
+            if (unlocked >= state.townTiles.length) return { done: true, remaining: 0, percent: 100 };
+            const remaining = Math.max(0, unlocked * GOAL - state.dropped);
+            return { done: false, remaining, percent: Math.min(100, Math.max(0, (1 - remaining / GOAL) * 100)) };
+        }
+
+        function formatDuration(sec) {
+            const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+            return [h ? `${h}시간` : '', m ? `${m}분` : ''].filter(Boolean).join(' ');
+        }
+
+        // 꺼 둔 동안의 수익을 더하고 알림 창을 띄운다. 준 것이 있으면 true
+        function grantOfflineEarnings() {
+            const lastSeen = Number(state.lastSeen);
+            if (!lastSeen) return false; // 이 기능이 생기기 전 기록은 다음번부터
+            const away = (Date.now() - lastSeen) / 1000;
+            if (away < OFFLINE_MIN_SEC) return false;
+            const sec = Math.min(away, OFFLINE_MAX_SEC);
+            const twigs = Math.floor(getAutoSpeedPerSec() * sec * OFFLINE_RATE) * getPowerPerKick();
+            const money = twigs * getTwigValue() + Math.floor(getTownIncomePerSec() * sec * OFFLINE_RATE);
+            if (money <= 0) return false;
+            state.dropped += twigs;
+            state.money += money;
+            document.getElementById('offlineTimeText').textContent = away > OFFLINE_MAX_SEC
+                ? `${formatDuration(OFFLINE_MAX_SEC)}치를 모았어요 (최대 ${formatDuration(OFFLINE_MAX_SEC)})`
+                : `${formatDuration(sec)} 동안 모았어요`;
+            document.getElementById('offlineTwigText').textContent = `🌿 나뭇가지 ${formatKorean(twigs)}개`;
+            document.getElementById('offlineMoneyText').textContent = `💰 ${formatKorean(money)}원`;
+            document.getElementById('offlineModal').classList.remove('hidden');
+            document.getElementById('offlineModal').classList.add('flex');
+            checkMilestones();
+            return true;
+        }
+
+        function buyUpgrade(type) {
+            const info = getBulkPurchaseInfo(type);
+            if (info.maxed || !info.canAfford || info.count <= 0) return;
+            state.money -= info.totalCost;
+            if (type === 'power') state.powerLv += info.count;
+            if (type === 'speed') state.speedLv += info.count;
+            if (type === 'value') state.valueLv += info.count;
+            playTone(520, 780, 0.16, 'sine', 0.1);
+            updateUI(); saveState();
+        }
+
+        function updateUI() {
+            const { done, remaining, percent } = getLandProgress();
+            const pastGoal = state.dropped >= GOAL;
+            const skin = TREE_SKINS.find(s => s.id === state.equippedSkin) || TREE_SKINS[0];
+
+            document.getElementById('remainingLabel').textContent = done ? '모든 땅이 ' : (pastGoal ? '다음 땅까지: ' : '남은 가지: ');
+            document.getElementById('remainingText').textContent = done ? '열렸어요!' : formatKorean(remaining);
+            document.getElementById('landProgressText').textContent = done
+                ? '🎉 땅 9칸을 모두 열었어요!'
+                : `다음 땅까지 ${formatKorean(remaining)}개 남음 (${percent.toFixed(1)}%)`;
+            document.getElementById('landProgressBar').style.width = `${percent}%`;
+            document.getElementById('moneyText').textContent = formatKorean(state.money) + '원';
+            document.getElementById('powerStatText').textContent = formatKorean(getPowerPerKick()) + '개';
+            document.getElementById('valueStatText').textContent = formatKorean(getTwigValue()) + '원';
+            document.getElementById('townIncomeText').textContent = formatKorean(getTownIncomePerSec()) + '원';
+            document.getElementById('droppedCountText').textContent = pastGoal ? formatKorean(state.dropped) : Math.floor(state.dropped).toLocaleString('ko-KR');
+            document.getElementById('progressPercentText').textContent = percent.toFixed(6);
+            document.getElementById('progressBar').style.width = `${Math.max(percent, state.dropped > 0 ? 0.5 : 0)}%`;
+
+            document.getElementById('autoRateBadge').textContent = `${getAutoSpeedPerSec().toFixed(1)}회/초`;
+            document.getElementById('equippedSkinBadge').textContent = skin.name;
+            document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
+
+            const items = [
+                { type: 'power', lv: state.powerLv, btn: 'buyPowerBtn', lvEl: 'powerLvBadge', cntEl: 'powerBuyCount', costEl: 'powerCostText' },
+                { type: 'speed', lv: state.speedLv, btn: 'buySpeedBtn', lvEl: 'speedLvBadge', cntEl: 'speedBuyCount', costEl: 'speedCostText' },
+                { type: 'value', lv: state.valueLv, btn: 'buyValueBtn', lvEl: 'valueLvBadge', cntEl: 'valueBuyCount', costEl: 'valueCostText' }
+            ];
+            items.forEach(item => {
+                const info = getBulkPurchaseInfo(item.type);
+                const btnEl = document.getElementById(item.btn);
+                document.getElementById(item.lvEl).textContent = `Lv.${item.lv}`;
+                if (info.maxed) {
+                    document.getElementById(item.cntEl).textContent = '최대 레벨';
+                    document.getElementById(item.costEl).textContent = 'MAX';
+                    btnEl.disabled = true;
+                } else {
+                    document.getElementById(item.cntEl).textContent = `+${info.count}개`;
+                    document.getElementById(item.costEl).textContent = `${formatKorean(info.totalCost)}원`;
+                    btnEl.disabled = !info.canAfford;
+                }
+            });
+            refreshBuyButtons();
+        }
+
+        // 이벤트 연결
+        gameStage.addEventListener('pointerdown', (e) => {
+            // 업글·소리·초기화·그림체 버튼 위에서는 나무를 치지 않는다
+            if (e.target.closest('.stage-controls')) return;
+            if (e.button || paused) return; // 마우스 오른쪽·가운데 버튼은 치지 않는다
+            performKick(e.clientX, e.clientY, true);
+        });
+
+        // 길게 누르거나 오른쪽 버튼을 눌러도 브라우저 메뉴가 뜨지 않게 한다
+        gameStage.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        const MODAL_CLOSE = {
+            replaceModal: 'cancelReplaceBtn', buildModal: 'closeBuildModalBtn', resetModal: 'cancelResetBtn',
+            offlineModal: 'closeOfflineBtn', victoryModal: 'closeVictoryBtn', installModal: 'closeInstallBtn'
+        };
+        const TAB_KEYS = { Digit1: 'tree', Digit2: 'shop', Digit3: 'house', Digit4: 'town', Numpad1: 'tree', Numpad2: 'shop', Numpad3: 'house', Numpad4: 'town' };
+
+        window.addEventListener('keydown', (e) => {
+            if (paused || e.ctrlKey || e.altKey || e.metaKey) return;
+            if (document.activeElement.tagName === 'INPUT') {
+                if ((e.key === 'Enter' && !e.isComposing) || e.key === 'Escape') document.activeElement.blur();
+                return;
+            }
+            const openId = Object.keys(MODAL_CLOSE).find(id => !document.getElementById(id).classList.contains('hidden'));
+            if (e.key === 'Escape') {
+                if (openId) document.getElementById(MODAL_CLOSE[openId]).click();
+                else upgradeDrawer.classList.remove('open');
+                return;
+            }
+            if (openId) return; // 창이 떠 있으면 스페이스·엔터는 그 창의 버튼에 쓴다
+            const onTree = !document.getElementById('tab-tree').classList.contains('hidden');
+            if (TAB_KEYS[e.code]) {
+                switchTab(TAB_KEYS[e.code]);
+            } else if (e.code === 'KeyU' && !e.repeat) {
+                if (!onTree) switchTab('tree');
+                upgradeDrawer.classList.toggle('open');
+            } else if (e.code === 'Space' && onTree) {
+                e.preventDefault();
+                document.activeElement.blur(); // 방금 누른 버튼이 스페이스로 또 눌리지 않게
+                performKick(null, null, true);
+            }
+        });
+
+        document.getElementById('toggleUpgradeBtn').addEventListener('click', () => {
+            upgradeDrawer.classList.toggle('open');
+        });
+        document.getElementById('closeUpgradeBtn').addEventListener('click', () => {
+            upgradeDrawer.classList.remove('open');
+        });
+
+        document.querySelectorAll('.main-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const sub = btn.dataset.sub;
+                document.getElementById('shopSkinsContainer').classList.toggle('hidden', sub !== 'skins');
+                document.getElementById('shopWallFloorContainer').classList.toggle('hidden', sub !== 'wallfloor');
+                document.getElementById('shopFurnitureContainer').classList.toggle('hidden', sub !== 'furniture');
+            });
+        });
+
+        document.getElementById('upgradeHouseSizeBtn').addEventListener('click', () => {
+            const nextSize = HOUSE_SIZES[state.houseSizeIdx + 1];
+            if (!nextSize || state.money < nextSize.price) return;
+            state.money -= nextSize.price;
+            state.houseSizeIdx++;
+            playTone(520, 880, 0.2, 'sine');
+            renderHouse(); updateUI(); saveState();
+        });
+
+        document.getElementById('townNameInput').addEventListener('input', (e) => {
+            state.townName = e.target.value;
+            saveState();
+        });
+
+        document.getElementById('buyPowerBtn').addEventListener('click', () => buyUpgrade('power'));
+        document.getElementById('buySpeedBtn').addEventListener('click', () => buyUpgrade('speed'));
+        document.getElementById('buyValueBtn').addEventListener('click', () => buyUpgrade('value'));
+
+        document.querySelectorAll('.mult-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                buyMultiplier = btn.dataset.mult === 'MAX' ? 'MAX' : Number(btn.dataset.mult);
+                document.querySelectorAll('.mult-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                updateUI();
+            });
+        });
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+        });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            state.soundOn = !state.soundOn;
+            updateUI(); saveState();
+        });
+
+        document.getElementById('closeBuildModalBtn').addEventListener('click', () => {
+            document.getElementById('buildModal').classList.add('hidden');
+            document.getElementById('buildModal').classList.remove('flex');
+        });
+
+        document.getElementById('cancelReplaceBtn').addEventListener('click', closeReplaceModal);
+        document.getElementById('confirmReplaceBtn').addEventListener('click', () => {
+            const bId = pendingBuildingId;
+            closeReplaceModal();
+            if (bId) constructBuilding(bId, true);
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('resetModal').classList.remove('hidden');
+            document.getElementById('resetModal').classList.add('flex');
+        });
+        document.getElementById('cancelResetBtn').addEventListener('click', () => {
+            document.getElementById('resetModal').classList.add('hidden');
+            document.getElementById('resetModal').classList.remove('flex');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+            const currentTheme = state.theme;
+            state = JSON.parse(JSON.stringify(defaultState));
+            state.theme = currentTheme;
+            saveState(); updateUI(); renderTreeSVG();
+            document.getElementById('resetModal').classList.add('hidden');
+            document.getElementById('resetModal').classList.remove('flex');
+        });
+
+        document.getElementById('closeOfflineBtn').addEventListener('click', () => {
+            document.getElementById('offlineModal').classList.add('hidden');
+            document.getElementById('offlineModal').classList.remove('flex');
+        });
+
+        document.getElementById('closeVictoryBtn').addEventListener('click', () => {
+            document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('victoryModal').classList.remove('flex');
+        });
+
+        function gameLoop(now) {
+            if (paused) return;
+            const dt = (now - lastFrameTime) / 1000;
+            lastFrameTime = now;
+            lastActiveAt = Date.now();
+
+            const autoRate = getAutoSpeedPerSec();
+            if (autoRate > 0) {
+                autoKickAcc += autoRate * dt;
+                const kicks = Math.floor(autoKickAcc);
+                if (kicks >= 1) {
+                    autoKickAcc -= kicks;
+                    performKick(null, null, false, kicks);
+                }
+            }
+
+            const townIncome = getTownIncomePerSec();
+            if (townIncome > 0) {
+                townIncomeAcc += townIncome * dt;
+                if (townIncomeAcc >= 1) {
+                    const earned = Math.floor(townIncomeAcc);
+                    state.money += earned;
+                    townIncomeAcc -= earned;
+                    updateUI();
+                }
+            }
+
+            updateAndDrawParticles();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.addEventListener('beforeunload', saveState);
+        window.addEventListener('pagehide', saveState); // 아이폰은 beforeunload 가 오지 않을 때가 있다
+
+        window.addEventListener('storage', (e) => { if (e.key === ACTIVE_KEY) pauseIfOtherWindow(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) pauseIfOtherWindow(); });
+        window.addEventListener('pageshow', () => pauseIfOtherWindow());
+        document.getElementById('resumeHereBtn').addEventListener('click', () => location.reload());
+
+        // ===== 웹 앱: 설치 안내, 인터넷 없이 켜기, 새 판 반영 (공개판에서만 켜진다) =====
+        const isWebApp = !!document.querySelector('link[rel="manifest"]');
+        let installPrompt = null;
+
+        function getInstallSteps() {
+            const ua = navigator.userAgent;
+            const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            if (/KAKAOTALK|Instagram|NAVER|Line\//i.test(ua)) {
+                return ['지금은 다른 앱 안에서 열려 있어서 넣을 수 없어요.',
+                    isIOS ? '메뉴에서 <b>Safari로 열기</b>(또는 다른 브라우저로 열기)를 눌러 주세요.' : '메뉴(⋮)에서 <b>다른 브라우저로 열기</b>를 눌러 주세요.',
+                    '새로 열린 화면에서 <b>📲 앱으로 넣기</b>를 다시 눌러 주세요.'];
+            }
+            if (isIOS) {
+                return ['<b>공유 버튼</b>(네모에서 화살표가 위로 나온 그림)을 눌러요. 안 보이면 <b>⋯</b>을 먼저 눌러요.',
+                    '<b>홈 화면에 추가</b>를 눌러요. 안 보이면 목록을 아래로 내려요.', '<b>추가</b>를 눌러요.',
+                    '이제 홈 화면의 <b>나뭇가지 1T</b>로 해요. 여기서 한 기록은 앱으로 옮겨지지 않아요.'];
+            }
+            if (/Android/.test(ua)) {
+                return ['브라우저 메뉴(<b>⋮</b> 또는 <b>≡</b>)를 눌러요.', '<b>앱 설치</b>나 <b>홈 화면에 추가</b>를 눌러요.', '<b>설치</b>(또는 추가)를 눌러요.'];
+            }
+            return ['<b>크롬</b>이나 <b>엣지</b>로 열어요.', '주소창 오른쪽 끝의 <b>설치 그림</b>을 눌러요. 안 보이면 메뉴(⋮ 또는 ⋯)에서 <b>앱</b> 또는 <b>설치</b>를 찾아요.', '<b>설치</b>를 눌러요.'];
+        }
+
+        function setupWebApp() {
+            const installBtn = document.getElementById('installBtn');
+            const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+            installBtn.classList.toggle('hidden', standalone);
+            window.addEventListener('appinstalled', () => installBtn.classList.add('hidden'));
+            installBtn.addEventListener('click', async () => {
+                if (installPrompt) {
+                    const prompt = installPrompt;
+                    installPrompt = null; // 한 번만 쓸 수 있다
+                    prompt.prompt();
+                    return;
+                }
+                document.getElementById('installSteps').innerHTML = getInstallSteps().map((t, i) => `<li>${i + 1}. ${t}</li>`).join('');
+                openModal('installModal');
+            });
+
+            // 저장 공간이 모자랄 때 브라우저가 게임 기록을 먼저 지우지 않게 부탁한다
+            navigator.storage?.persist?.().catch(() => {});
+
+            if (!('serviceWorker' in navigator)) return;
+            let hadVersion = !!navigator.serviceWorker.controller;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (hadVersion) document.getElementById('updateBtn').classList.remove('hidden');
+                else showToast('📶 이제 인터넷이 끊겨도 할 수 있어요!');
+                hadVersion = true;
+            });
+            document.getElementById('updateBtn').addEventListener('click', () => { saveState(); location.reload(); });
+            navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+                const checkUpdate = () => reg.update().catch(() => {});
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+                setInterval(checkUpdate, 60 * 60 * 1000);
+            }).catch(() => {});
+        }
+        document.getElementById('closeInstallBtn').addEventListener('click', () => closeModal('installModal'));
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+        if (isWebApp) setupWebApp();
+
+        window.onload = function () {
+            const gotOffline = grantOfflineEarnings();
+            lastActiveAt = Date.now();
+            lastFrameTime = performance.now();
+            resizeCanvas();
+            applyTheme(state.theme || 'stickman');
+            updateUI();
+            if (hasLoadedSave && !gotOffline) {
+                showToast('💾 저장된 기록을 불러와 이어합니다!');
+            }
+            setInterval(saveState, 3000);
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
